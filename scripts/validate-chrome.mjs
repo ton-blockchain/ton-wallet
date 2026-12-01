@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process';
 
 import { validateArchiveProductionEndpoints } from './validate-endpoints.mjs';
 
-const [archivePath, expectedVersion, expectedSha256] = process.argv.slice(2);
+const [archivePath, expectedVersion, expectedSha256, receiptPath] = process.argv.slice(2);
 
 if (!archivePath || !expectedVersion) {
   throw new Error('Usage: validate_gram_chrome_package.mjs <archive.zip> <expected-version> [expected-sha256]');
@@ -34,29 +34,34 @@ assert.ok(entrySet.has('manifest.json'), 'manifest.json must be at the package r
 assert.ok(!entries.some((entry) => entry.startsWith('_metadata/')), 'generated _metadata must not be packaged');
 
 const manifest = JSON.parse(unzip(['-p', archivePath, 'manifest.json']));
+const originalPresentation = {
+  name: 'Gram Wallet',
+  description: 'Set up your own Gram Wallet on The Open Network',
+  icons: {
+    192: 'gramWallet/icon-192x192.png',
+    256: 'gramWallet/icon-256x256.png',
+    512: 'gramWallet/icon-512x512.png',
+  },
+};
+let presentation = originalPresentation;
+if (receiptPath) {
+  const receipt = JSON.parse(fs.readFileSync(receiptPath, 'utf8'));
+  assert.ok(expectedSha256 && receipt.archiveSha256 === expectedSha256, 'Presentation must belong to this approved ZIP');
+  presentation = receipt.chromePresentation ?? originalPresentation;
+  assert.ok(['name', 'description', 'icons'].every((key) => Object.hasOwn(presentation, key)), 'Missing presentation fields');
+  assert.ok(Object.keys(presentation).every((key) =>
+    ['name', 'description', 'icons', 'short_name', 'homepage_url', 'default_locale'].includes(key)), 'Unexpected presentation field');
+}
 assert.deepEqual(Object.keys(manifest).sort(), [
-  'action',
-  'background',
-  'content_scripts',
-  'content_security_policy',
-  'description',
-  'icons',
-  'manifest_version',
-  'name',
-  'permissions',
-  'version',
-  'web_accessible_resources',
-], 'Manifest keys differ from the approved Gram package');
+  'action', 'background', 'content_scripts', 'content_security_policy',
+  'manifest_version', 'permissions', 'version', 'web_accessible_resources', ...Object.keys(presentation),
+].sort(), 'Manifest keys differ from the approved Gram package');
+for (const [key, value] of Object.entries(presentation)) {
+  assert.ok(JSON.stringify(manifest[key]) === JSON.stringify(value), 'Manifest presentation differs from its approval');
+}
 assert.equal(manifest.manifest_version, 3);
-assert.equal(manifest.name, 'Gram Wallet');
-assert.equal(manifest.description, 'Set up your own Gram Wallet on The Open Network');
 assert.equal(manifest.version, expectedVersion);
 assert.deepEqual(manifest.action, { default_title: 'Gram Wallet' });
-assert.deepEqual(manifest.icons, {
-  192: 'gramWallet/icon-192x192.png',
-  256: 'gramWallet/icon-256x256.png',
-  512: 'gramWallet/icon-512x512.png',
-});
 assert.deepEqual(manifest.permissions, [
   'system.display',
   'proxy',

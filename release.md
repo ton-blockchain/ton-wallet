@@ -123,3 +123,9 @@ Promotion and rollout never rebuild or upload. They recover the original source,
 - [GitHub concurrency queues](https://github.blog/changelog/2026-05-07-github-actions-concurrency-groups-now-allow-larger-queues/)
 - [Chrome Web Store publish modes](https://developer.chrome.com/docs/webstore/api/reference/rest/v2/publishers.items/publish)
 - [Chrome rollout increases](https://developer.chrome.com/docs/webstore/api/reference/rest/v2/publishers.items/setPublishedDeployPercentage)
+
+### Private Chrome storefront metadata
+
+The receiver checks the original Gram package against its source policy, then optionally applies the approved name, summary, translations, homepage and icons before creating the build receipt. Check and stage both use the same path. Promotion retains the original approved ZIP and receipt. The processor lives in the public application source at the exact release SHA. Changes to its SHA-256 in `scripts/chromiumListing.sha256` require receiver review.
+
+To enable this, first merge the private store listing and export it to the private `ghcr.io/mytonwallet-org/gram-chrome-listing:main` package. Grant a dedicated account read access only to that package and configure its username in `GRAM_LISTING_USER` and its read:packages token in `GRAM_LISTING_TOKEN` on this repository. Set `GRAM_CHROME_LISTINGS_ENABLED=true` after the reviewed processor reaches public master. Run the existing **check** dispatch to verify the integration. The job reads the export without running its image. The final Chrome ZIP contains the selected manifest copy and icons.

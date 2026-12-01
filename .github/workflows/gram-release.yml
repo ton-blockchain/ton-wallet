@@ -130,6 +130,12 @@ jobs:
           node scripts/validate-chrome.mjs "raw/GramWallet-chrome-$RELEASE_VERSION.zip" "$RELEASE_VERSION"
           printf 'wallet.ton.org' > raw/web/CNAME
           node scripts/receipts.mjs marker raw/web/gram-release.json
+      - name: Apply the approved Gram Chrome listing
+        if: vars.GRAM_CHROME_LISTINGS_ENABLED == 'true'
+        env:
+          GRAM_LISTING_USER: ${{ vars.GRAM_LISTING_USER }}
+          GRAM_LISTING_TOKEN: ${{ secrets.GRAM_LISTING_TOKEN }}
+        run: bash scripts/apply-chrome-listing.sh "raw/GramWallet-chrome-$RELEASE_VERSION.zip"
       - name: Name the Pages artifact
         id: names
         run: echo "pages_name=github-pages-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
@@ -144,8 +150,13 @@ jobs:
           mkdir verified
           cp "raw/GramWallet-chrome-$RELEASE_VERSION.zip" verified/
           cp "$RUNNER_TEMP/artifact.tar" "verified/GramWallet-web-$RELEASE_VERSION.tar"
+          if [[ -f "$RUNNER_TEMP/gram-presentation.json" ]]; then
+            export GRAM_CHROME_PRESENTATION="$RUNNER_TEMP/gram-presentation.json"
+          fi
           node scripts/receipts.mjs create "verified/GramWallet-chrome-$RELEASE_VERSION.zip" \
             "verified/GramWallet-web-$RELEASE_VERSION.tar" "$RELEASE_SOURCE_SHA" "$RELEASE_VERSION" verified/build-receipt.json
+          digest=$(jq -r .archiveSha256 verified/build-receipt.json)
+          node scripts/validate-chrome.mjs "verified/GramWallet-chrome-$RELEASE_VERSION.zip" "$RELEASE_VERSION" "$digest" verified/build-receipt.json
       - uses: actions/upload-artifact@v4
         id: upload
         with:
@@ -272,7 +283,7 @@ jobs:
         run: |
           node scripts/receipts.mjs verify-build verified/build-receipt.json verified current
           DIGEST=$(node -p "JSON.parse(require('fs').readFileSync('verified/build-receipt.json')).archiveSha256")
-          node scripts/validate-chrome.mjs "verified/GramWallet-chrome-$RELEASE_VERSION.zip" "$RELEASE_VERSION" "$DIGEST"
+          node scripts/validate-chrome.mjs "verified/GramWallet-chrome-$RELEASE_VERSION.zip" "$RELEASE_VERSION" "$DIGEST" verified/build-receipt.json
       - name: Refuse an outdated source before Store submission
         env:
           GH_TOKEN: ${{ github.token }}
