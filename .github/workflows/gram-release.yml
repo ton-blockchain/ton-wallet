@@ -92,6 +92,7 @@ jobs:
           cp -R dist/. "$RUNNER_TEMP/gram-raw/web/"
           npm run gram:extension-chrome:package:production
           cp MyWallet-chrome.zip "$RUNNER_TEMP/gram-raw/GramWallet-chrome-$RELEASE_VERSION.zip"
+          cp deploy/chromiumListing.py "$RUNNER_TEMP/gram-raw/"
       - uses: actions/upload-artifact@v4
         id: upload
         with:
@@ -130,12 +131,25 @@ jobs:
           node scripts/validate-chrome.mjs "raw/GramWallet-chrome-$RELEASE_VERSION.zip" "$RELEASE_VERSION"
           printf 'wallet.ton.org' > raw/web/CNAME
           node scripts/receipts.mjs marker raw/web/gram-release.json
+      - name: Check out the private Gram Chrome listing
+        uses: actions/checkout@v4
+        with:
+          repository: mytonwallet-org/store-listings
+          ref: main
+          path: private-listings
+          ssh-key: ${{ secrets.STORE_LISTINGS_READ_KEY }}
+          persist-credentials: false
+          sparse-checkout: /chromium/gramwallet/
+          sparse-checkout-cone-mode: false
       - name: Apply the approved Gram Chrome listing
-        if: vars.GRAM_CHROME_LISTINGS_ENABLED == 'true'
-        env:
-          GRAM_LISTING_USER: ${{ vars.GRAM_LISTING_USER }}
-          GRAM_LISTING_TOKEN: ${{ secrets.GRAM_LISTING_TOKEN }}
-        run: bash scripts/apply-chrome-listing.sh "raw/GramWallet-chrome-$RELEASE_VERSION.zip"
+        shell: bash
+        working-directory: raw
+        run: |
+          sha256sum --check --status "$GITHUB_WORKSPACE/scripts/chromiumListing.sha256"
+          listings="$GITHUB_WORKSPACE/private-listings"
+          git -C "$listings" ls-tree -r HEAD:chromium/gramwallet | awk '$1 != "100644" { bad=1 } END { exit bad }'
+          python3 -I chromiumListing.py "$listings/chromium/gramwallet" "GramWallet-chrome-$RELEASE_VERSION.zip" "$RUNNER_TEMP/gram-presentation.json"
+          echo "Applied Gram listing at $(git -C "$listings" rev-parse HEAD)"
       - name: Name the Pages artifact
         id: names
         run: echo "pages_name=github-pages-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
@@ -146,13 +160,12 @@ jobs:
           path: raw/web
           retention-days: 90
       - name: Preserve the exact Pages archive and Chrome ZIP
+        env:
+          GRAM_CHROME_PRESENTATION: ${{ runner.temp }}/gram-presentation.json
         run: |
           mkdir verified
           cp "raw/GramWallet-chrome-$RELEASE_VERSION.zip" verified/
           cp "$RUNNER_TEMP/artifact.tar" "verified/GramWallet-web-$RELEASE_VERSION.tar"
-          if [[ -f "$RUNNER_TEMP/gram-presentation.json" ]]; then
-            export GRAM_CHROME_PRESENTATION="$RUNNER_TEMP/gram-presentation.json"
-          fi
           node scripts/receipts.mjs create "verified/GramWallet-chrome-$RELEASE_VERSION.zip" \
             "verified/GramWallet-web-$RELEASE_VERSION.tar" "$RELEASE_SOURCE_SHA" "$RELEASE_VERSION" verified/build-receipt.json
           digest=$(jq -r .archiveSha256 verified/build-receipt.json)
