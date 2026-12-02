@@ -110,7 +110,7 @@ const validManifest = {
       "script-src 'self' 'wasm-unsafe-eval';",
       "style-src 'self' https://fonts.googleapis.com/;",
       "img-src 'self' data: blob: https: https://static.mytonwallet.org https://imgproxy.mytonwallet.org https://dns-image.mytonwallet.org https://mytonwallet.s3.eu-central-1.amazonaws.com https://cache.tonapi.io https://c.tonapi.io https://web-api.changelly.com;",
-      "media-src 'self' data: https://static.mytonwallet.org/;",
+      "media-src 'self' data: https://static.mytonwallet.org/ blob: https://agent.mywallet.io https://my-wallet-my-agent-support-attachments-prod.s3.eu-central-1.amazonaws.com;",
       "object-src 'none';",
       "base-uri 'none';",
       "font-src 'self' https://fonts.gstatic.com/;",
