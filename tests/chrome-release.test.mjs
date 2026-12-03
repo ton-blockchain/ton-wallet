@@ -214,6 +214,27 @@ for (const [field, value] of Object.entries({
   });
 }
 
+test('reviewed storefront fields require a matching receiver receipt and cannot grant permissions', () => {
+  const manifest = { ...validManifest, name: 'Localized Gram', short_name: 'Gram', description: 'Updated summary' };
+  const archive = createPackage(manifest, 'const key = "tonwallet-global-state";');
+  try {
+    const digest = createHash('sha256').update(fs.readFileSync(archive)).digest('hex');
+    const receipt = path.join(path.dirname(archive), 'listing-receipt.json');
+    const presentation = { name: manifest.name, description: manifest.description, short_name: 'Gram', icons: manifest.icons };
+    const validate = (...extra) => spawnSync(process.execPath, [validatorPath, archive, '26.9.10', ...extra], { encoding: 'utf8' });
+    assert.notEqual(validate().status, 0);
+    fs.writeFileSync(receipt, JSON.stringify({ archiveSha256: digest, chromePresentation: presentation }));
+    const result = validate(digest, receipt);
+    assert.equal(result.status, 0, result.stderr);
+    fs.writeFileSync(receipt, JSON.stringify({ archiveSha256: digest, chromePresentation: { ...presentation, permissions: ['tabs'] } }));
+    assert.notEqual(validate(digest, receipt).status, 0);
+    fs.writeFileSync(receipt, JSON.stringify({ archiveSha256: '0'.repeat(64), chromePresentation: presentation }));
+    assert.notEqual(validate(digest, receipt).status, 0);
+  } finally {
+    removePackage(archive);
+  }
+});
+
 test('Gram package validator rejects changed download bytes against the build digest', () => {
   const archive = createPackage(validManifest, 'const key = "tonwallet-global-state";');
   const digest = createHash('sha256').update(fs.readFileSync(archive)).digest('hex');
