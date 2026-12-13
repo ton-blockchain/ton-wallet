@@ -57,8 +57,12 @@ const stage = { schemaVersion: 1, operation: 'stage', success: true, build,
 
 test('source check accepts only the public master lineage and matching release files', async () => {
   assert.deepEqual(await checkSource(sourceSha, version, api(sourceRoutes())), { sourceSha, version });
+  const renamed = { full_name: 'mytonwallet-org/mywallet', private: false, default_branch: 'master' };
+  assert.deepEqual(await checkSource(sourceSha, version, api(sourceRoutes({ [sourceBase]: renamed }))), { sourceSha, version });
   for (const overrides of [
     { [sourceBase]: { full_name: sourceRepository, private: true, default_branch: 'master' } },
+    { [sourceBase]: { ...renamed, full_name: 'attacker/mywallet' } },
+    { [sourceBase]: { ...renamed, private: true } },
     { [`${sourceBase}/compare/${sourceSha}...master`]: { status: 'diverged', merge_base_commit: { sha: 'd'.repeat(40) } } },
     { [`${sourceBase}/contents/package.json?ref=${sourceSha}`]: content('{"version":"26.9.11"}') },
     { [`${sourceBase}/contents/.release?ref=${sourceSha}`]: content('26.9.11\n') },

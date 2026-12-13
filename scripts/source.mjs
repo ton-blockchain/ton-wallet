@@ -1,6 +1,8 @@
 import { pathToFileURL } from 'node:url';
 
 export const SOURCE_REPOSITORY = 'mytonwallet-org/mytonwallet';
+// What GitHub answers for the source repository before and after its rename; receipts keep `SOURCE_REPOSITORY`
+const SOURCE_REPOSITORY_NAMES = [SOURCE_REPOSITORY, 'mytonwallet-org/mywallet'];
 export const CONTROL_REPOSITORY = 'ton-blockchain/ton-wallet';
 export const EXTENSION_ID = 'nphplpgoakhhjchkkhmiggakijnkhfnd';
 export const SHA = /^[0-9a-f]{40}$/;
@@ -57,7 +59,7 @@ async function readSourceFile(path, sourceSha, api) {
 export async function checkSource(sourceSha, version, api = githubClient()) {
   validateInputs(sourceSha, version, 'check', '5');
   const repository = await api(`/repos/${SOURCE_REPOSITORY}`);
-  requireValue(repository.full_name === SOURCE_REPOSITORY && repository.private === false
+  requireValue(SOURCE_REPOSITORY_NAMES.includes(repository.full_name) && repository.private === false
     && repository.default_branch === 'master', 'Source must be the fixed public repository');
   const comparison = await api(`/repos/${SOURCE_REPOSITORY}/compare/${sourceSha}...master`);
   requireValue(['ahead', 'identical'].includes(comparison.status)
