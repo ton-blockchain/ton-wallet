@@ -324,7 +324,7 @@ function createStore(t, config = {}) {
   fs.mkdirSync(bin);
   const build = {
     schemaVersion: 1,
-    sourceRepository: 'mytonwallet-org/mytonwallet', sourceSha: '1'.repeat(40), version: candidateVersion,
+    sourceRepository: 'mywallet-org/mytonwallet', sourceSha: '1'.repeat(40), version: candidateVersion,
     controlRepository: 'ton-blockchain/ton-wallet', controlSha: '2'.repeat(40),
     workflowRunId: '200', workflowRunAttempt: '1', archiveName: path.basename(archive),
     archiveSha256: createHash('sha256').update(fs.readFileSync(archive)).digest('hex'), extensionId,
@@ -407,8 +407,8 @@ globalThis.fetch = async (url, options = {}) => {
     value = config.comparison || { status: config.staleInitially ? 'ahead' : 'identical', merge_base_commit: { sha: '1'.repeat(40) } };
   } else if (url.includes('/contents/')) {
     value = { type: 'file', encoding: 'base64', content: Buffer.from(url.includes('/package.json?') ? JSON.stringify({ version: config.packageVersion || '${candidateVersion}' }) : (config.releaseVersion || '${candidateVersion}') + '\\n').toString('base64') };
-  } else if (url === 'https://api.github.com/repos/mytonwallet-org/mytonwallet') {
-    value = { full_name: 'mytonwallet-org/mytonwallet', private: false, default_branch: 'master' };
+  } else if (url === 'https://api.github.com/repos/mywallet-org/mytonwallet') {
+    value = { full_name: 'mywallet-org/mytonwallet', private: false, default_branch: 'master' };
   } else { throw new Error('Unexpected GitHub request'); }
   return { ok: true, status: 200, json: async () => value };
 };
@@ -497,7 +497,7 @@ test('stage waits for asynchronous upload and accepts fast approval', (t) => {
 });
 
 for (const change of [
-  { sourceRepository: 'mytonwallet-org/mytonwallet-dev' }, { sourceSha: 'master' }, { controlSha: 'main' },
+  { sourceRepository: 'mywallet-org/mywallet-dev' }, { sourceSha: 'master' }, { controlSha: 'main' },
   { controlRepository: 'someone/else' }, { archiveSha256: '0'.repeat(64) }, { extensionId: 'other' },
   { workflowRunId: 100 }, { workflowRunAttempt: '' }, { archiveName: '../package.zip' },
 ]) {
@@ -543,6 +543,13 @@ for (const [name, config] of [
     assert.ok(mutations(store).length <= 2);
   });
 }
+
+test('promotion accepts a package recorded under the former source organization', (t) => {
+  const store = createStore(t, { initialStatus: stagedStatus() });
+  const build = { ...store.build, sourceRepository: 'mytonwallet-org/mytonwallet' };
+  assertSuccess(store.run('promote', store.input(store.receipt('stage', { build })), store.outputPath));
+  assert.deepEqual(JSON.parse(read(store.outputPath)).build, build);
+});
 
 test('promote activates only the recorded staged version and never uploads', (t) => {
   const store = createStore(t, { initialStatus: stagedStatus() });
@@ -763,7 +770,7 @@ test('hosted preflight works with publishing disabled and performs only source, 
   assertSuccess(source);
   assertSuccess(store.run('preflight', candidateVersion, '5'));
   assert.ok(store.requests().every(({ url, method }) => url.endsWith('/token') || url.endsWith(':fetchStatus')
-    || (url.startsWith('https://api.github.com/repos/mytonwallet-org/mytonwallet') && method === 'GET')));
+    || (url.startsWith('https://api.github.com/repos/mywallet-org/mytonwallet') && method === 'GET')));
   assert.ok(!fs.existsSync(store.outputPath));
   assert.ok(!fs.existsSync(path.join(store.directory, 'claimed')));
 });

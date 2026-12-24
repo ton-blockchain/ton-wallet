@@ -69,7 +69,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          repository: mytonwallet-org/mytonwallet
+          repository: mywallet-org/mytonwallet
           ref: ${{ inputs.source_sha }}
           persist-credentials: false
       - uses: actions/setup-node@v4

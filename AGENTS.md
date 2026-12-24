@@ -1,6 +1,6 @@
 # Repository guidance
 
-This repository owns Gram Wallet release workflows, artifact policy and publishing. Application changes belong in `mytonwallet-org/mytonwallet-dev` and arrive through its public release mirror.
+This repository owns Gram Wallet release workflows, artifact policy and publishing. Application changes belong in `mywallet-org/mywallet-dev` and arrive through its public release mirror.
 
 - Keep `sourceSha` (application) separate from `controlSha` (this repository).
 - Build only the fixed public source repository at the requested immutable commit. Execute publishing logic from this repository's trusted workflow revision.
