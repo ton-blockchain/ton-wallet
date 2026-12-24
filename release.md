@@ -17,6 +17,7 @@ Keep both repositories' `GRAM_RELEASE_ENABLED` variable unset or `false` until t
 | Public `mytonwallet` repository secret | `TON_WALLET_ACTIONS_TOKEN`: fine-grained token restricted to `ton-blockchain/ton-wallet`, Actions read/write; GitHub's required metadata access only |
 | `ton-wallet` repository secrets | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN` from the publisher account with publish rights on the existing item |
 | `ton-wallet` repository variable | `GRAM_CHROME_PUBLISHER_ID`, copied from Chrome Web Store Publisher settings |
+| `ton-wallet` environment `store-listings` | `STORE_LISTINGS_READ_KEY` for the private listing checkout. Permit only the `master` branch. |
 | `ton-wallet` environment `github-pages` | Permit deployment from `master`; preserve the configured custom domain |
 | Both repositories | `GRAM_RELEASE_ENABLED=true` only after verified cutover |
 
@@ -123,3 +124,13 @@ Promotion and rollout never rebuild or upload. They recover the original source,
 - [GitHub concurrency queues](https://github.blog/changelog/2026-05-07-github-actions-concurrency-groups-now-allow-larger-queues/)
 - [Chrome Web Store publish modes](https://developer.chrome.com/docs/webstore/api/reference/rest/v2/publishers.items/publish)
 - [Chrome rollout increases](https://developer.chrome.com/docs/webstore/api/reference/rest/v2/publishers.items/setPublishedDeployPercentage)
+
+### Private Chrome storefront metadata
+
+Check and stage read `chromium/gramwallet` from `mytonwallet-org/store-listings` on `main`. The receiver verifies the original wallet package and the SHA-256 of the public application's listing processor, applies the listing, and records the final ZIP digest in the build receipt. Promotion and rollout validate the original ZIP against the storefront fields recorded in that receipt.
+
+Before merging this workflow, make sure the Gram listing is on private `main` and `deploy/chromiumListing.py` is in the public application release source.
+
+On the receiver, create the `store-listings` environment under **Settings → Environments**. Under **Deployment branches and tags**, choose **Selected branches and tags** and add a single **Branch** rule for `master`. Keep the tag rule list empty.
+
+Set the private half of the listings repository’s read-only deploy key as the environment secret `STORE_LISTINGS_READ_KEY`. Remove the repository-level secret with the same name after saving the environment secret. The key can read the entire private repository. The validation job checks out only the Gram folder. Run **check** from receiver `master` to verify the setup.

@@ -94,7 +94,7 @@ jobs:
         run: |
           node scripts/receipts.mjs verify-build verified/build-receipt.json verified build-selection.json
           node scripts/receipts.mjs operation operation/store-receipt.json operation-selection.json verified/build-receipt.json
-          node scripts/validate-chrome.mjs "verified/$ARCHIVE" "$VERSION" "$DIGEST"
+          node scripts/validate-chrome.mjs "verified/$ARCHIVE" "$VERSION" "$DIGEST" verified/build-receipt.json
       - name: Recheck recorded source lineage and release authority
         env:
           GH_TOKEN: ${{ github.token }}
