@@ -1,6 +1,6 @@
 # Gram Wallet releases
 
-This repository builds and publishes [Gram Wallet Web](https://wallet.ton.org) and the [Gram Wallet Chrome extension](https://chromewebstore.google.com/detail/nphplpgoakhhjchkkhmiggakijnkhfnd). Application source lives in [mytonwallet-org/mytonwallet](https://github.com/mytonwallet-org/mytonwallet). Every build uses an exact public source commit and records it separately from the pipeline commit.
+This repository builds and publishes [Gram Wallet Web](https://wallet.ton.org) and the [Gram Wallet Chrome extension](https://chromewebstore.google.com/detail/nphplpgoakhhjchkkhmiggakijnkhfnd). Application source lives in [mywallet-org/mytonwallet](https://github.com/mywallet-org/mytonwallet). Every build uses an exact public source commit and records it separately from the pipeline commit.
 
 | Workflow | Purpose |
 | --- | --- |

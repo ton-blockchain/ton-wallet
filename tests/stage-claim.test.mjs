@@ -5,7 +5,7 @@ import { claimStage } from '../scripts/claim-stage.mjs';
 const sourceSha = 'a'.repeat(40);
 const controlSha = 'b'.repeat(40);
 const tagSha = 'c'.repeat(40);
-const build = { schemaVersion: 1, sourceRepository: 'mytonwallet-org/mytonwallet', sourceSha, version: '26.9.10',
+const build = { schemaVersion: 1, sourceRepository: 'mywallet-org/mytonwallet', sourceSha, version: '26.9.10',
   controlRepository: 'ton-blockchain/ton-wallet', controlSha, workflowRunId: '123', workflowRunAttempt: '1',
   archiveName: 'GramWallet-chrome-26.9.10.zip', archiveSha256: 'd'.repeat(64),
   webArchiveName: 'GramWallet-web-26.9.10.tar', webArchiveSha256: 'e'.repeat(64),
