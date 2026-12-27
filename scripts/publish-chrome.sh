@@ -74,7 +74,7 @@ validate_build_receipt() {
     def fullsha: type == "string" and test("^[a-f0-9]{40}$");
     def runid: type == "string" and test("^[1-9][0-9]*$");
     type == "object" and .schemaVersion == 1
-    and .sourceRepository == "mytonwallet-org/mytonwallet" and (.sourceSha | fullsha)
+    and (.sourceRepository | IN("mywallet-org/mytonwallet", "mytonwallet-org/mytonwallet")) and (.sourceSha | fullsha)
     and .controlRepository == "ton-blockchain/ton-wallet" and (.controlSha | fullsha)
     and (.workflowRunId | runid) and (.workflowRunAttempt | runid)
     and (.archiveName | type == "string" and test("^[A-Za-z0-9][A-Za-z0-9._-]*\\.zip$"))

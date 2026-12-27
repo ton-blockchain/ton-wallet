@@ -1,6 +1,8 @@
 import { pathToFileURL } from 'node:url';
 
-export const SOURCE_REPOSITORY = 'mytonwallet-org/mytonwallet';
+export const SOURCE_REPOSITORY = 'mywallet-org/mytonwallet';
+// Receipts issued before the organization was renamed keep its old name, which is never requested from GitHub
+export const RECORDED_SOURCE_REPOSITORIES = [SOURCE_REPOSITORY, 'mytonwallet-org/mytonwallet'];
 export const CONTROL_REPOSITORY = 'ton-blockchain/ton-wallet';
 export const EXTENSION_ID = 'nphplpgoakhhjchkkhmiggakijnkhfnd';
 export const SHA = /^[0-9a-f]{40}$/;

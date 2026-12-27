@@ -2,8 +2,8 @@ import { createHash } from 'node:crypto';
 import { appendFile, readFile, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { CONTROL_REPOSITORY, EXTENSION_ID, INTEGER, SHA, SOURCE_REPOSITORY, githubClient, requireValue,
-  validateVersion } from './source.mjs';
+import { CONTROL_REPOSITORY, EXTENSION_ID, INTEGER, RECORDED_SOURCE_REPOSITORIES, SHA, SOURCE_REPOSITORY, githubClient,
+  requireValue, validateVersion } from './source.mjs';
 
 const DIGEST = /^[0-9a-f]{64}$/;
 const sha256 = async (path) => createHash('sha256').update(await readFile(path)).digest('hex');
@@ -11,7 +11,7 @@ const readJson = async (path) => JSON.parse(await readFile(path, 'utf8'));
 const writeJson = async (path, value) => writeFile(path, `${JSON.stringify(value, null, 2)}\n`);
 
 function validateBuild(receipt) {
-  requireValue(receipt?.schemaVersion === 1 && receipt.sourceRepository === SOURCE_REPOSITORY
+  requireValue(receipt?.schemaVersion === 1 && RECORDED_SOURCE_REPOSITORIES.includes(receipt.sourceRepository)
     && receipt.controlRepository === CONTROL_REPOSITORY && receipt.extensionId === EXTENSION_ID,
   'Invalid build receipt identity');
   validateVersion(receipt.version);
@@ -156,7 +156,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
 
 export function verifyCurrentBuild(receipt, env = process.env) {
   validateBuild(receipt);
-  requireValue(receipt.controlRepository === env.GITHUB_REPOSITORY && receipt.controlSha === env.GITHUB_SHA
+  requireValue(receipt.sourceRepository === SOURCE_REPOSITORY
+    && receipt.controlRepository === env.GITHUB_REPOSITORY && receipt.controlSha === env.GITHUB_SHA
     && receipt.workflowRunId === env.GITHUB_RUN_ID && INTEGER.test(env.GITHUB_RUN_ATTEMPT)
     && Number(receipt.workflowRunAttempt) <= Number(env.GITHUB_RUN_ATTEMPT)
     && receipt.sourceSha === env.RELEASE_SOURCE_SHA && receipt.version === env.RELEASE_VERSION,

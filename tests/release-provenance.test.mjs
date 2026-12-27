@@ -9,7 +9,8 @@ import { createBuildReceipt, selectArtifact, verifyBuildReceipt, verifyOperation
 
 const sourceSha = 'a'.repeat(40);
 const controlSha = 'b'.repeat(40);
-const sourceRepository = 'mytonwallet-org/mytonwallet';
+const sourceRepository = 'mywallet-org/mytonwallet';
+const formerSourceRepository = 'mytonwallet-org/mytonwallet';
 const controlRepository = 'ton-blockchain/ton-wallet';
 const version = '26.9.10';
 const extensionId = 'nphplpgoakhhjchkkhmiggakijnkhfnd';
@@ -59,6 +60,7 @@ test('source check accepts only the public master lineage and matching release f
   assert.deepEqual(await checkSource(sourceSha, version, api(sourceRoutes())), { sourceSha, version });
   for (const overrides of [
     { [sourceBase]: { full_name: sourceRepository, private: true, default_branch: 'master' } },
+    { [sourceBase]: { full_name: formerSourceRepository, private: false, default_branch: 'master' } },
     { [`${sourceBase}/compare/${sourceSha}...master`]: { status: 'diverged', merge_base_commit: { sha: 'd'.repeat(40) } } },
     { [`${sourceBase}/contents/package.json?ref=${sourceSha}`]: content('{"version":"26.9.11"}') },
     { [`${sourceBase}/contents/.release?ref=${sourceSha}`]: content('26.9.11\n') },
@@ -106,6 +108,7 @@ test('receipt binds byte identity and independent source/pipeline/run identities
     });
     assert.deepEqual(receipt, build);
     await verifyBuildReceipt(receipt, directory);
+    await verifyBuildReceipt({ ...receipt, sourceRepository: formerSourceRepository }, directory);
     await writeFile(zip, 'tampered');
     await assert.rejects(verifyBuildReceipt(receipt, directory), /digest/);
     await writeFile(zip, 'valid zip fixture');
@@ -160,6 +163,7 @@ test('current run may reuse an earlier successful build attempt but not another 
   const env = { GITHUB_REPOSITORY: controlRepository, GITHUB_SHA: controlSha, GITHUB_RUN_ID: '123',
     GITHUB_RUN_ATTEMPT: '3', RELEASE_SOURCE_SHA: sourceSha, RELEASE_VERSION: version };
   verifyCurrentBuild(build, env);
+  assert.throws(() => verifyCurrentBuild({ ...build, sourceRepository: formerSourceRepository }, env));
   for (const changes of [{ GITHUB_SHA: sourceSha }, { GITHUB_RUN_ID: '234' }, { GITHUB_RUN_ATTEMPT: '1' },
     { RELEASE_SOURCE_SHA: 'd'.repeat(40) }, { RELEASE_VERSION: '26.9.11' }]) {
     assert.throws(() => verifyCurrentBuild(build, { ...env, ...changes }));
