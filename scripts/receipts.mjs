@@ -30,6 +30,9 @@ export async function createBuildReceipt(zip, web, sourceSha, version, env = pro
     workflowRunId: env.GITHUB_RUN_ID, workflowRunAttempt: env.GITHUB_RUN_ATTEMPT,
     archiveName: basename(zip), archiveSha256: await sha256(zip), extensionId: EXTENSION_ID,
     webArchiveName: basename(web), webArchiveSha256: await sha256(web) };
+  if (env.GRAM_CHROME_PRESENTATION) {
+    receipt.chromePresentation = JSON.parse(await readFile(env.GRAM_CHROME_PRESENTATION, 'utf8'));
+  }
   validateBuild(receipt);
   return receipt;
 }

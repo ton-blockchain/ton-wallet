@@ -132,7 +132,7 @@ if [ -n "$OUTPUT_PATH" ]; then
 fi
 if [ "$MODE" = "stage" ]; then
   [ "$(basename "$ARCHIVE_PATH")" = "$(jq -r '.archiveName' "$BUILD_RECEIPT")" ] || fail "ZIP name differs from its receipt."
-  node "$SCRIPT_DIR/validate-chrome.mjs" "$ARCHIVE_PATH" "$PACKAGE_VERSION" "$(jq -r '.archiveSha256' "$BUILD_RECEIPT")"
+  node "$SCRIPT_DIR/validate-chrome.mjs" "$ARCHIVE_PATH" "$PACKAGE_VERSION" "$(jq -r '.archiveSha256' "$BUILD_RECEIPT")" "$BUILD_RECEIPT"
 fi
 for secret_name in GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET GOOGLE_REFRESH_TOKEN; do
   [ -n "${!secret_name:-}" ] || fail "$secret_name is required."
